@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainFlow - 供应链优化看板</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">ChainFlow</span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>仪表盘</span>
+      </a>
+      <a class="nav-item" data-page="suppliers" onclick="navigate('suppliers')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>供应商管理</span>
+      </a>
+      <a class="nav-item" data-page="inventory" onclick="navigate('inventory')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4 8 4 8-4z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/></svg>
+        <span>库存优化</span>
+      </a>
+      <a class="nav-item" data-page="logistics" onclick="navigate('logistics')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span>物流追踪</span>
+      </a>
+      <a class="nav-item" data-page="risk" onclick="navigate('risk')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>风险分析</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status-indicator">
+        <span class="status-dot online"></span>
+        <span>系统运行正常</span>
+      </div>
+      <div class="version">v2.1.0 | 2026.07</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">仪表盘</h1>
+        <span class="breadcrumb" id="breadcrumb">首页 / 仪表盘</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <input type="text" placeholder="搜索供应商、物料、订单..." id="global-search">
+        </div>
+        <div class="date-display" id="current-date"></div>
+        <div class="user-avatar">W</div>
+      </div>
+    </header>
+
+    <!-- Page: Dashboard -->
+    <div class="page-content active" id="page-dashboard">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">准时交付率</span>
+            <span class="kpi-trend up">↑ 2.3%</span>
+          </div>
+          <div class="kpi-value">94.6<span class="kpi-unit">%</span></div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" style="width:94.6%"></div></div>
+          <div class="kpi-subtext">目标: 92% | 已达标</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">库存周转率</span>
+            <span class="kpi-trend up">↑ 0.8</span>
+          </div>
+          <div class="kpi-value">6.2<span class="kpi-unit">次/年</span></div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" style="width:62%"></div></div>
+          <div class="kpi-subtext">行业均值: 5.4次/年</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">活跃供应商</span>
+            <span class="kpi-trend down">↓ 3</span>
+          </div>
+          <div class="kpi-value">127<span class="kpi-unit">家</span></div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" style="width:80%"></div></div>
+          <div class="kpi-subtext">本月新增 5 家 | 淘汰 8 家</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">采购成本节省</span>
+            <span class="kpi-trend up">↑ 12.5%</span>
+          </div>
+          <div class="kpi-value">¥386<span class="kpi-unit">万</span></div>
+          <div class="kpi-bar"><div class="kpi-bar-fill" style="width:77%"></div></div>
+          <div class="kpi-subtext">年度目标完成度 77%</div>
+        </div>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div class="chart-row">
+        <div class="card chart-card wide">
+          <div class="card-header">
+            <h3>供应链绩效趋势</h3>
+            <div class="card-actions">
+              <button class="btn-tab active" data-period="month" onclick="switchPeriod(this)">月度</button>
+              <button class="btn-tab" data-period="quarter" onclick="switchPeriod(this)">季度</button>
+              <button class="btn-tab" data-period="year" onclick="switchPeriod(this)">年度</button>
+            </div>
+          </div>
+          <canvas id="chart-performance"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>采购品类分布</h3>
+          </div>
+          <canvas id="chart-category"></canvas>
+        </div>
+      </div>
+
+      <!-- Charts Row 2 -->
+      <div class="chart-row">
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>供应商评级分布</h3>
+          </div>
+          <canvas id="chart-supplier-rating"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>库存健康度</h3>
+          </div>
+          <canvas id="chart-inventory-health"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>区域配送分布</h3>
+          </div>
+          <canvas id="chart-regional"></canvas>
+        </div>
+      </div>
+
+      <!-- Alert Section -->
+      <div class="card alert-section">
+        <div class="card-header">
+          <h3>实时预警</h3>
+          <span class="badge badge-danger">3 紧急</span>
+          <span class="badge badge-warning">5 警告</span>
+        </div>
+        <div class="alert-list" id="dashboard-alerts"></div>
+      </div>
+    </div>
+
+    <!-- Page: Suppliers -->
+    <div class="page-content" id="page-suppliers">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="btn btn-primary" onclick="showAddSupplierModal()">+ 新增供应商</button>
+          <button class="btn btn-ghost" onclick="exportSuppliers()">导出数据</button>
+        </div>
+        <div class="toolbar-right">
+          <select class="filter-select" id="supplier-filter" onchange="filterSuppliers()">
+            <option value="all">全部供应商</option>
+            <option value="A">A级供应商</option>
+            <option value="B">B级供应商</option>
+            <option value="C">C级供应商</option>
+            <option value="risk">高风险供应商</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-container">
+          <table class="data-table" id="supplier-table">
+            <thead>
+              <tr>
+                <th>供应商编号</th>
+                <th>供应商名称</th>
+                <th>品类</th>
+                <th>评级</th>
+                <th>绩效得分</th>
+                <th>交期达成率</th>
+                <th>质量合格率</th>
+                <th>风险等级</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="supplier-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page: Inventory -->
+    <div class="page-content" id="page-inventory">
+      <div class="kpi-grid kpi-grid-3">
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">总库存价值</span></div>
+          <div class="kpi-value">¥4,287<span class="kpi-unit">万</span></div>
+          <div class="kpi-subtext">较上月 ↓ 3.2%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">缺料风险物料</span></div>
+          <div class="kpi-value">23<span class="kpi-unit">种</span></div>
+          <div class="kpi-subtext">需立即补货</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">呆滞库存</span></div>
+          <div class="kpi-value">¥312<span class="kpi-unit">万</span></div>
+          <div class="kpi-subtext">占比 7.3% | 建议清理</div>
+        </div>
+      </div>
+      <div class="chart-row">
+        <div class="card chart-card wide">
+          <div class="card-header">
+            <h3>ABC 分类分析</h3>
+          </div>
+          <canvas id="chart-abc"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>库存周转天数</h3>
+          </div>
+          <canvas id="chart-turnover"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>库存预警明细</h3>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>物料编号</th>
+                <th>物料名称</th>
+                <th>当前库存</th>
+                <th>安全库存</th>
+                <th>再订货点</th>
+                <th>库存状态</th>
+                <th>建议补货量</th>
+                <th>预计到货</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page: Logistics -->
+    <div class="page-content" id="page-logistics">
+      <div class="kpi-grid kpi-grid-4">
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">在途运输</span></div>
+          <div class="kpi-value">48<span class="kpi-unit">单</span></div>
+          <div class="kpi-subtext">正常 42 | 延误 6</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">平均运输时间</span></div>
+          <div class="kpi-value">3.2<span class="kpi-unit">天</span></div>
+          <div class="kpi-subtext">较上月 ↓ 0.4天</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">运输成本</span></div>
+          <div class="kpi-value">¥87<span class="kpi-unit">万</span></div>
+          <div class="kpi-subtext">占采购成本 8.2%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header"><span class="kpi-label">物流满意度</span></div>
+          <div class="kpi-value">91<span class="kpi-unit">%</span></div>
+          <div class="kpi-subtext">客户评价 4.6/5</div>
+        </div>
+      </div>
+      <div class="chart-row">
+        <div class="card chart-card wide">
+          <div class="card-header">
+            <h3>运输路线效率分析</h3>
+          </div>
+          <canvas id="chart-route"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>运输方式占比</h3>
+          </div>
+          <canvas id="chart-transport-mode"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>在途货物追踪</h3>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>运单号</th>
+                <th>起始地</th>
+                <th>目的地</th>
+                <th>运输方式</th>
+                <th>发车时间</th>
+                <th>预计到达</th>
+                <th>状态</th>
+                <th>进度</th>
+              </tr>
+            </thead>
+            <tbody id="logistics-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page: Risk -->
+    <div class="page-content" id="page-risk">
+      <div class="chart-row">
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>风险矩阵</h3>
+          </div>
+          <div class="risk-matrix" id="risk-matrix"></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="card-header">
+            <h3>风险趋势分析</h3>
+          </div>
+          <canvas id="chart-risk-trend"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>风险事件清单</h3>
+          <span class="badge badge-danger">紧急 3</span>
+          <span class="badge badge-warning">高 5</span>
+          <span class="badge badge-info">中 12</span>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>风险编号</th>
+                <th>风险类型</th>
+                <th>风险描述</th>
+                <th>影响范围</th>
+                <th>发生概率</th>
+                <th>影响程度</th>
+                <th>风险等级</th>
+                <th>应对策略</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="risk-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Supplier Modal -->
+<div class="modal-overlay" id="supplier-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>新增供应商</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>供应商名称</label>
+        <input type="text" id="new-name" placeholder="请输入供应商名称">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>品类</label>
+          <select id="new-category">
+            <option>电子元器件</option>
+            <option>原材料</option>
+            <option>包装材料</option>
+            <option>机械零件</option>
+            <option>化工材料</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>评级</label>
+          <select id="new-rating">
+            <option value="A">A级</option>
+            <option value="B">B级</option>
+            <option value="C">C级</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>联系人</label>
+          <input type="text" id="new-contact" placeholder="联系人姓名">
+        </div>
+        <div class="form-group">
+          <label>联系电话</label>
+          <input type="text" id="new-phone" placeholder="联系电话">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="addSupplier()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
